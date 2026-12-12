@@ -20,17 +20,13 @@ export function TransactionSummary({ transaction }: TransactionSummaryProps) {
 		recognizedPackagesList,
 	});
 
-	const transactionKindName = transaction.transaction?.data.transaction.kind;
-
 	const balanceChanges = summary?.balanceChanges;
 	const objectSummary = summary?.objectSummary;
 	const upgradedSystemPackages = summary?.upgradedSystemPackages;
 
 	return (
 		<div className="flex flex-wrap gap-4 md:gap-8">
-			{balanceChanges && transactionKindName === "ProgrammableTransaction" && (
-				<BalanceChanges changes={balanceChanges} />
-			)}
+			{balanceChanges && <BalanceChanges changes={balanceChanges} />}
 			{upgradedSystemPackages && <UpgradedSystemPackages data={upgradedSystemPackages} />}
 			{objectSummary && <ObjectChanges objectSummary={objectSummary} />}
 		</div>

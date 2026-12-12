@@ -15,36 +15,36 @@ export const epochValidatorSchema = z
     name: z.string(),
     imageUrl: z.string(),
     rtdAddress: z.string(),
-    stakingPoolRtdBalance: u64,
-    nextEpochGasPrice: u64,
-    commissionRate: u64,
-    votingPower: u64,
+    stakingPoolRtdBalance: u64.nullable(),
+    nextEpochGasPrice: u64.nullable(),
+    commissionRate: u64.nullable(),
+    votingPower: u64.nullable(),
   })
   .passthrough();
 const end = z
   .object({
-    lastCheckpointId: u64,
-    epochEndTimestamp: u64,
-    protocolVersion: u64,
-    referenceGasPrice: u64,
-    totalStake: u64,
-    storageFundReinvestment: u64,
-    storageCharge: u64,
-    storageRebate: u64,
-    storageFundBalance: u64,
-    stakeSubsidyAmount: u64,
-    totalGasFees: u64,
-    totalStakeRewardsDistributed: u64,
-    leftoverStorageFundInflow: u64,
+    lastCheckpointId: u64.nullable(),
+    epochEndTimestamp: u64.nullable(),
+    protocolVersion: u64.nullable(),
+    referenceGasPrice: u64.nullable(),
+    totalStake: u64.nullable(),
+    storageFundReinvestment: u64.nullable(),
+    storageCharge: u64.nullable(),
+    storageRebate: u64.nullable(),
+    storageFundBalance: u64.nullable(),
+    stakeSubsidyAmount: u64.nullable(),
+    totalGasFees: u64.nullable(),
+    totalStakeRewardsDistributed: u64.nullable(),
+    leftoverStorageFundInflow: u64.nullable(),
   })
   .passthrough();
 export const epochSchema = z
   .object({
     epoch: u64,
     validators: z.array(epochValidatorSchema),
-    epochTotalTransactions: u64,
-    firstCheckpointId: u64,
-    epochStartTimestamp: u64,
+    epochTotalTransactions: u64.nullable(),
+    firstCheckpointId: u64.nullable(),
+    epochStartTimestamp: u64.nullable(),
     endOfEpochInfo: end.nullable(),
     referenceGasPrice: z
       .number()
@@ -57,7 +57,7 @@ export const epochSchema = z
 export const epochPageSchema = z
   .object({
     data: z.array(epochSchema),
-    nextCursor: u64.nullable(),
+    nextCursor: z.string().nullable(),
     hasNextPage: z.boolean(),
   })
   .refine(
@@ -70,7 +70,7 @@ export type ExplorerEpochPage = z.infer<typeof epochPageSchema>;
 export type ExplorerEndOfEpochInfo = z.infer<typeof end>;
 
 export const epochRequestSchema = z.object({
-  cursor: u64.nullable().default(null),
+  cursor: z.string().nullable().default(null),
   limit: z
     .number()
     .int()

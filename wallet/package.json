@@ -17,6 +17,7 @@
 		"lint:fix": "pnpm run eslint:fix && pnpm run prettier:fix",
 		"dev": "pnpm build:dev --watch",
 		"test": "vitest run",
+		"verify:rtd-sdk": "node ../../rtd-ts-sdk/scripts/verify-consumer-source-lock.mjs --consumer . --sdk ../../rtd-ts-sdk",
 		"test:watch": "vitest",
 		"playwright": "cross-env PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS=\"1\" playwright",
 		"pack:zip": "web-ext build --source-dir ./dist --overwrite-dest",

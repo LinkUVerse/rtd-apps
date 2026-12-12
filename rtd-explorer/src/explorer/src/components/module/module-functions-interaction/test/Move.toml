@@ -5,9 +5,8 @@ edition = "2024.beta"
 license = "Apache-2.0"
 
 [dependencies]
-Sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "framework/mainnet" }
-# Sui = { local = "../../../../../../../../../sui/crates/sui-framework/packages/sui-framework" }
+Rtd = { local = "../../../../../../../../rtd/crates/rtd-framework/packages/rtd-framework" }
 
 [addresses]
 test = "0x0"
-sui = "0x2"
+rtd = "0x2"

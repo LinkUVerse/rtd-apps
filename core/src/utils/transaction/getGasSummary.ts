@@ -35,7 +35,7 @@ export function getGasSummary(
 
 	const owner =
 		'transaction' in transaction
-			? transaction.transaction?.data.gasData.owner
+			? transaction.transaction?.data.gasData?.owner
 			: typeof effects.gasObject.owner === 'object' && 'AddressOwner' in effects.gasObject.owner
 				? effects.gasObject.owner.AddressOwner
 				: '';

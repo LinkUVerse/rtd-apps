@@ -85,7 +85,32 @@ export function CompletedTransactions() {
   // An in-flight refresh keeps the admitted page on screen (the query holds it
   // as placeholder data). A *failed* one must not: an unreadable window cannot
   // stand in for a verified one, so the error replaces the rows.
-  if (error) return <Alert>{walletReadErrorMessage(error)}</Alert>;
+  if (error)
+    return (
+      <div
+        role="alert"
+        className="mx-4 flex flex-col items-start gap-3 rounded-xl border border-solid border-issue/30 bg-issue/5 px-4 py-3"
+      >
+        <p className="m-0 text-sm text-issue-dark">
+          {walletReadErrorMessage(error)}
+        </p>
+        <button
+          type="button"
+          data-testid="retry-activity"
+          aria-busy={manualRefreshing || isFetching}
+          disabled={manualRefreshing || isFetching}
+          onClick={() => void refreshActivity()}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-45 bg-white px-4 text-sm font-semibold text-steel-darker disabled:opacity-60"
+        >
+          {manualRefreshing || isFetching ? (
+            <Spinner16 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+          ) : (
+            <Refresh16 className="h-4 w-4" />
+          )}
+          {t("common.retry")}
+        </button>
+      </div>
+    );
   // Until the first verified page arrives, the last visit's rows are shown so
   // the tab is not blank; a banner says they are being refreshed. They are
   // replaced by the verified page, or by the error if the read fails.
@@ -206,14 +231,32 @@ export function CompletedTransactions() {
           ))}
         </div>
       ) : (
-        <NoActivityCard message={t("activity.windowEmpty")} />
+        <NoActivityCard message={t("activity.noHistory")} />
       )}
       {/* Older rows are read page by page inside the same verified window; a
           failed page keeps the rows already shown and can simply be retried. */}
       {loadMoreError ? (
-        <p role="alert" className="px-4 text-sm text-issue-dark">
-          {walletReadErrorMessage(loadMoreError)}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-2 px-4 py-3 text-sm text-issue-dark"
+        >
+          <p className="m-0">{walletReadErrorMessage(loadMoreError)}</p>
+          <button
+            type="button"
+            data-testid="retry-load-more-activity"
+            aria-busy={loadingMore}
+            disabled={loadingMore}
+            onClick={() => void loadMore?.()}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-45 bg-white px-4 text-sm font-semibold text-steel-darker disabled:opacity-60"
+          >
+            {loadingMore ? (
+              <LoadingIndicator />
+            ) : (
+              <Refresh16 className="h-4 w-4" />
+            )}
+            {t("common.retry")}
+          </button>
+        </div>
       ) : null}
       {hasMore && !showingCached ? (
         <div className="flex justify-center px-4 py-3">

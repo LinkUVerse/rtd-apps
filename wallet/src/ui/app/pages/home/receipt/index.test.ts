@@ -62,12 +62,31 @@ it.each([true,false])('详情服务失败时保留已确认终态%s，不改成�
     await act(async()=>toggle.click());
     expect(transactionId!.textContent).not.toContain(tx.digest);
     expect(node.textContent).toContain('receipt.detailsUnavailable');
-    expect(node.textContent).toContain('receipt.indexingPending');
+    expect(node.textContent).not.toContain('receipt.indexingPending');
     expect(node.textContent).not.toContain('receipt.awaitingConfirmation');
     await act(async()=>(node.querySelector('[data-testid="refresh-receipt"]') as HTMLElement).click());
     expect(m.details.refetch).toHaveBeenCalledTimes(1);expect(m.stored.refetch).toHaveBeenCalledTimes(1);
-    expect(m.indexing.refetch).toHaveBeenCalledTimes(1);
+    expect(m.indexing.refetch).toHaveBeenCalledTimes(0);
   });
+});
+it('链上详情完整后不再用资产快照提示正在同步',async()=>{
+ const tx=await executionFixture();
+ m.stored.data={bindingKey:'binding',accountAddress:sender,receipt:tx.receipt()};
+ const parsed=parseGrpcTransactionResponse(tx.result(),{include:{effects:true,transaction:true,bcs:true,balanceChanges:true,objectTypes:true,events:true}});
+ m.details.data={bindingKey:'binding',readSessionKey:'session',source:'fullnode',transaction:parsed.Transaction!};
+ await render(node=>{
+  expect(node.querySelector('[data-testid="rich-details"]')).not.toBeNull();
+  expect(node.textContent).not.toContain('receipt.indexingPending');
+ });
+});
+it('仅有本地终态且资产快照确实未覆盖时才提示同步',async()=>{
+ const tx=await executionFixture();
+ m.stored.data={bindingKey:'binding',accountAddress:sender,receipt:tx.receipt()};
+ m.details.data=null;
+ await render(node=>{
+  expect(node.textContent).toContain('receipt.confirmedSuccess');
+  expect(node.textContent).toContain('receipt.indexingPending');
+ });
 });
 it('链上详情未同步时展示本地已签名摘要与已完成标签',async()=>{
  const tx=await executionFixture();

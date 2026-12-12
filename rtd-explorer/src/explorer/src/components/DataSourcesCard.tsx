@@ -16,15 +16,15 @@ const SOURCES = [
 		tone: "bg-emerald-500",
 	},
 	{
-		name: "Archive GraphQL",
+		name: "Historical Ledger",
 		role: "Certified history",
-		detail: "Checkpoints, transactions and events from the archive index.",
+		detail: "Checkpoints, transactions and events from the archive Ledger service.",
 		tone: "bg-rtd",
 	},
 	{
-		name: "Account GraphQL",
-		role: "Wallet activity",
-		detail: "Per-account transaction and balance history for connected wallets.",
+		name: "GraphQL snapshots",
+		role: "Composite reads",
+		detail: "Indexed object, coin and contract views with explicit checkpoint context.",
 		tone: "bg-amber-500",
 	},
 ];

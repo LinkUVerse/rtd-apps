@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "sdkCommit": "5f17779c27c019d4b29615caa0c7c52c5d2130c0",
+  "packages": {
+    "rtd-dapp-kit-core": "1.6.30",
+    "rtd-dapp-kit-react": "2.1.32",
+    "rtd-kiosk": "1.4.13",
+    "rtd-typescript": "2.31.3",
+    "rtd-wallet-standard": "0.21.27"
+  }
+}

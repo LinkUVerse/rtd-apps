@@ -8,7 +8,7 @@
 export const zh: Record<string, string> = {
 	// Chrome / navigation
 	Overview: "总览",
-	Activity: "活动",
+	Activity: "交易区块",
 	Checkpoints: "检查点",
 	Epochs: "纪元",
 	Validators: "验证者",
@@ -31,17 +31,30 @@ export const zh: Record<string, string> = {
 	"A fast, transparent explorer for the RTD network. Current state is read from Fullnode gRPC; certified history comes from the RTD archive index.":
 		"面向 RTD 网络的快速、透明浏览器。当前状态读取自全节点 gRPC，经认证的历史数据来自 RTD 归档索引。",
 	"Fullnode gRPC": "全节点 gRPC",
-	"Archive GraphQL": "归档 GraphQL",
-	"Account GraphQL": "账户 GraphQL",
+	"Historical Ledger": "历史账本",
+	"GraphQL snapshots": "GraphQL 快照",
 	"Current state": "当前状态",
 	"Certified history": "认证历史",
-	"Wallet activity": "钱包活动",
+	"Composite reads": "组合查询",
 	"Objects, balances, epochs and transaction submission.":
 		"对象、余额、纪元与交易提交。",
-	"Checkpoints, transactions and events from the archive index.":
-		"来自归档索引的检查点、交易与事件。",
-	"Per-account transaction and balance history for connected wallets.":
-		"已连接钱包的逐账户交易与余额历史。",
+	"Checkpoints, transactions and events from the archive Ledger service.":
+		"来自归档账本服务的检查点、交易与事件。",
+	"Indexed object, coin and contract views with explicit checkpoint context.":
+		"带明确检查点上下文的索引对象、币与合约视图。",
+	"Move function ABI is incomplete; execution is disabled.":
+		"Move 函数 ABI 不完整，执行已禁用。",
+	"type arguments:": "类型参数：",
+	"arguments:": "参数：",
+	"returns:": "返回值：",
+	"Type {index}": "类型 {index}",
+	"Arg {index}": "参数 {index}",
+	none: "无",
+	nothing: "无",
+	Execute: "执行",
+	"Connect Wallet": "连接钱包",
+	"Transaction failed": "交易失败",
+	Error: "错误",
 	"RTD Explorer · Real-time chain intelligence": "RTD 浏览器 · 实时链上数据",
 	"gRPC + GraphQL transport · no JSON-RPC": "gRPC + GraphQL 传输 · 无 JSON-RPC",
 
@@ -324,4 +337,17 @@ export const zh: Record<string, string> = {
 	"View details": "查看详情",
 	"Show more": "展开更多",
 	"Show less": "收起",
+	"System Transaction": "系统交易",
+	Round: "轮次",
+	"Consensus Commit Time": "共识提交时间",
+	"Consensus Commit Digest": "共识提交摘要",
+	"Sub DAG Index": "子 DAG 索引",
+	"Version Assignments": "版本分配",
+	"Additional State Digest": "附加状态摘要",
+	"Active JWKs": "有效 JWK",
+	"Authenticator Object Version": "认证对象版本",
+	"Randomness Round": "随机数轮次",
+	"Random Bytes": "随机数",
+	"System Operations": "系统操作",
+	"Genesis Objects": "创世对象",
 };

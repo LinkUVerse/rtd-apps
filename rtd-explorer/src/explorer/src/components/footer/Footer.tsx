@@ -6,7 +6,7 @@ import { footerLinks } from "./footerLinks";
 import { useI18n } from "~/i18n";
 import { Link } from "~/ui/Link";
 
-const SOURCES = ["Fullnode gRPC", "Archive GraphQL", "Account GraphQL"];
+const SOURCES = ["Fullnode gRPC", "Historical Ledger", "GraphQL snapshots"];
 
 function Footer() {
 	const { t } = useI18n();

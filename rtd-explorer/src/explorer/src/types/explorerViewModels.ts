@@ -37,28 +37,27 @@ export interface BalanceChange {
 }
 
 export interface Checkpoint {
-	
-	checkpointCommitments: CheckpointCommitment[];
-	
-	digest: string;
-	
+	checkpointCommitments: { kind: number | null; digest: string | null }[];
+	digest: string | null;
 	endOfEpochData?: EndOfEpochData | null;
-	
-	epoch: string;
-	
-	epochRollingGasCostSummary: GasCostSummary;
-	
-	networkTotalTransactions: string;
-	
+	epoch: string | null;
+	epochRollingGasCostSummary: {
+		computationCost: string | null;
+		nonRefundableStorageFee: string | null;
+		storageCost: string | null;
+		storageRebate: string | null;
+	} | null;
+	networkTotalTransactions: string | null;
 	previousDigest?: string | null;
-	
-	sequenceNumber: string;
-	
-	timestampMs: string;
-	
+	sequenceNumber: string | null;
+	timestampMs: string | null;
 	transactions: string[];
-	
-	validatorSignature: string;
+	validatorSignature: {
+		epoch: string | null;
+		signature: string | null;
+		signersMap: string | null;
+	} | null;
+	availability: "available" | "unavailable";
 }
 
 export type CheckpointCommitment =
@@ -538,6 +537,8 @@ export interface RtdMoveNormalizedField {
 }
 
 export interface RtdMoveNormalizedFunction {
+	/** False when the indexer omitted parameter/return types; execution must be disabled. */
+	abiComplete: boolean;
 	isEntry: boolean;
 	parameters: RtdMoveNormalizedType[];
 	return: RtdMoveNormalizedType[];
@@ -981,9 +982,9 @@ export interface UpgradeInfo {
 
 export type CoinBalance = {
 	coinType: string;
-	coinObjectCount: number;
-	totalBalance: string;
-	lockedBalance: Record<string, string>;
+	coinObjectCount: number | null;
+	totalBalance: string | null;
+	lockedBalance: Record<string, string> | null;
 	fundsInAddressBalance?: string;
 };
 

@@ -18,7 +18,7 @@ export type DataType = {
 	publisherAddress?: string;
 	contract_id?: { bytes: string };
 	data: {
-		contents: Record<string, any>;
+		contents: Record<string, any> | null;
 		owner?: { ObjectOwner: [] };
 		tx_digest?: string | null;
 	};
@@ -43,8 +43,8 @@ export function translate(o: RtdObjectResponse): DataType {
 			data: {
 				contents:
 					o.data?.content?.dataType === "moveObject"
-						? o.data?.content.fields
-						: o.data.content!.disassembled,
+						? o.data.content.fields
+						: null,
 				tx_digest: o.data.previousTransaction,
 			},
 			display: explorerDisplayStrings(o) ?? undefined,

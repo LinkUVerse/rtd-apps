@@ -4,15 +4,18 @@
 import { type ExplorerEndOfEpochInfo } from "~/rpc/epoch-schema";
 
 export function getEpochStorageFundFlow(endOfEpochInfo: ExplorerEndOfEpochInfo | null) {
-	const fundInflow = endOfEpochInfo
-		? BigInt(endOfEpochInfo.storageFundReinvestment) +
-		  BigInt(endOfEpochInfo.storageCharge) +
-		  BigInt(endOfEpochInfo.leftoverStorageFundInflow)
+	const inflowValues = endOfEpochInfo
+		? [endOfEpochInfo.storageFundReinvestment, endOfEpochInfo.storageCharge, endOfEpochInfo.leftoverStorageFundInflow]
+		: null;
+	const fundInflow = inflowValues?.every((value) => value !== null)
+		? inflowValues.reduce<bigint>((total, value) => total + BigInt(value!), 0n)
 		: null;
 
-	const fundOutflow = endOfEpochInfo ? BigInt(endOfEpochInfo.storageRebate) : null;
+	const fundOutflow = endOfEpochInfo?.storageRebate ?? null;
 
-	const netInflow = fundInflow !== null && fundOutflow !== null ? fundInflow - fundOutflow : null;
+	const netInflow = fundInflow !== null && fundOutflow !== null
+		? fundInflow - BigInt(fundOutflow)
+		: null;
 
 	return { netInflow, fundInflow, fundOutflow };
 }

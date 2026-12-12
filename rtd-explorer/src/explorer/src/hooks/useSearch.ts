@@ -49,13 +49,13 @@ const getResultsForCheckpoint = async (client: RtdClient, query: string) => {
 	// Checkpoint digests have the same format as transaction digests:
 	if (!isValidTransactionDigest(query)) return null;
 
-	const { digest } = await client.getCheckpoint({ id: query });
-	if (!digest) return null;
+	const checkpoint = await client.getCheckpoint({ id: query });
+	if (!checkpoint?.digest) return null;
 
 	return [
 		{
-			id: digest,
-			label: digest,
+			id: checkpoint.digest,
+			label: checkpoint.digest,
 			type: "checkpoint",
 		},
 	];

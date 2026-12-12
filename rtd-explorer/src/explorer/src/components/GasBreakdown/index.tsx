@@ -25,7 +25,7 @@ type GasProps = {
 function GasAmount({ amount }: GasProps) {
 	const [formattedAmount, symbol] = useFormatCoin(amount, RTD_TYPE_ARG, CoinFormat.FULL);
 
-	if (!amount) {
+	if (amount === null || amount === undefined || amount === "") {
 		return null;
 	}
 
@@ -51,7 +51,7 @@ function GasAmount({ amount }: GasProps) {
 function TotalGasAmount({ amount }: GasProps) {
 	const [formattedAmount, symbol] = useFormatCoin(amount, RTD_TYPE_ARG, CoinFormat.FULL);
 
-	if (!amount) {
+	if (amount === null || amount === undefined || amount === "") {
 		return null;
 	}
 
@@ -106,7 +106,7 @@ export function GasBreakdown({ summary }: GasBreakdownProps) {
 
 	const gasPayment = gasData.payment;
 	const gasUsed = gasData.gasUsed;
-	const gasPrice = gasData.price || 1;
+	const gasPrice = gasData.price;
 	const gasBudget = gasData.budget;
 	const totalGas = gasData.totalGas;
 	const owner = gasData.owner;
@@ -137,20 +137,22 @@ export function GasBreakdown({ summary }: GasBreakdownProps) {
 				<div className="flex flex-col gap-3">
 					<Divider />
 
-					<div className="flex flex-col gap-2 md:flex-row md:gap-10">
-						<div className="w-full flex-shrink-0 md:w-40">
-							<Text variant="pBody/semibold" color="steel-darker">
-								{t("Gas Payment")}
-							</Text>
-						</div>
-						{gasPayment?.length ? (
+					{gasPayment?.length ? (
+						<div className="flex flex-col gap-2 md:flex-row md:gap-10">
+							<div className="w-full flex-shrink-0 md:w-40">
+								<Text variant="pBody/semibold" color="steel-darker">
+									{t("Gas Payment")}
+								</Text>
+							</div>
 							<GasPaymentLinks objectIds={gasPayment.map((gas) => gas.objectId)} />
-						) : null}
-					</div>
+						</div>
+					) : null}
 
-					<DescriptionItem align="start" title={<Text variant="pBody/semibold">{t("Gas Budget")}</Text>}>
-						{gasBudget ? <GasAmount amount={BigInt(gasBudget)} /> : null}
-					</DescriptionItem>
+					{gasBudget !== "" && gasBudget !== null && gasBudget !== undefined && (
+						<DescriptionItem align="start" title={<Text variant="pBody/semibold">{t("Gas Budget")}</Text>}>
+							<GasAmount amount={BigInt(gasBudget)} />
+						</DescriptionItem>
+					)}
 				</div>
 
 				<div className="mt-4 flex flex-col gap-3">
@@ -177,13 +179,15 @@ export function GasBreakdown({ summary }: GasBreakdownProps) {
 					</DescriptionItem>
 				</div>
 
-				<div className="mt-6 flex flex-col gap-6">
-					<Divider />
+				{gasPrice !== "" && gasPrice !== null && gasPrice !== undefined && (
+					<div className="mt-6 flex flex-col gap-6">
+						<Divider />
 
-					<DescriptionItem align="start" title={<Text variant="pBody/semibold">{t("Gas Price")}</Text>}>
-						<GasAmount amount={BigInt(gasPrice)} />
-					</DescriptionItem>
-				</div>
+						<DescriptionItem align="start" title={<Text variant="pBody/semibold">{t("Gas Price")}</Text>}>
+							<GasAmount amount={BigInt(gasPrice)} />
+						</DescriptionItem>
+					</div>
+				)}
 			</CollapsibleSection>
 		</CollapsibleCard>
 	);

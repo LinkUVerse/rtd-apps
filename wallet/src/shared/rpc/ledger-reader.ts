@@ -85,6 +85,9 @@ function u64(value: unknown): bigint {
 /** Private read-only clients: no State/Execution/Name method can be dispatched by this reader. */
 export class WalletLedgerReader {
   readonly #timeout: number;
+  // A history page performs two identity fences around a streaming read. Give
+  // that composite operation room without weakening single-detail deadlines.
+  readonly #historyTimeout: number;
   constructor(
     readonly session: WalletReadSession,
     readonly options: { fetch?: typeof fetch; timeoutMs?: number } = {},
@@ -96,6 +99,7 @@ export class WalletLedgerReader {
       this.#timeout > 60_000
     )
       throw new RangeError("交易查询预算无效");
+    this.#historyTimeout = Math.min(60_000, this.#timeout * 2);
   }
   #client(
     role: Role,
@@ -323,7 +327,7 @@ export class WalletLedgerReader {
     return this.session.read(async (sessionSignal) => {
       const signal = AbortSignal.any([
         sessionSignal,
-        AbortSignal.timeout(this.#timeout),
+        AbortSignal.timeout(this.#historyTimeout),
         ...(options.signal ? [options.signal] : []),
       ]);
       signal.throwIfAborted();

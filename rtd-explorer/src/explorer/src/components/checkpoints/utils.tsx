@@ -17,13 +17,13 @@ export const genTableDataFromCheckpointsData = (
 	t: Translate = identity,
 ) => ({
 	data: data?.data.map((checkpoint) => ({
-		digest: (
+		digest: checkpoint.digest ? (
 			<HighlightedTableCol first>
 				<CheckpointLink digest={checkpoint.digest} />
 			</HighlightedTableCol>
-		),
-		time: <TxTimeType timestamp={Number(checkpoint.timestampMs)} />,
-		sequenceNumber: <CheckpointSequenceLink sequence={checkpoint.sequenceNumber} />,
+		) : "--",
+		time: checkpoint.timestampMs ? <TxTimeType timestamp={Number(checkpoint.timestampMs)} /> : "--",
+		sequenceNumber: checkpoint.sequenceNumber ? <CheckpointSequenceLink sequence={checkpoint.sequenceNumber} /> : "--",
 		transactionBlockCount: (
 			<Text variant="bodySmall/medium" color="steel-darker">
 				{checkpoint.transactions.length}

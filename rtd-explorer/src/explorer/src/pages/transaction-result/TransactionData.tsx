@@ -9,6 +9,7 @@ import { GasBreakdown } from "~/components/GasBreakdown";
 import { useRecognizedPackages } from "~/hooks/useRecognizedPackages";
 import { InputsCard } from "~/pages/transaction-result/programmable-transaction-view/InputsCard";
 import { TransactionsCard } from "~/pages/transaction-result/programmable-transaction-view/TransactionsCard";
+import { SystemTransactionCard } from "~/pages/transaction-result/SystemTransactionCard";
 
 type Props = {
 	transaction: RtdTransactionBlockResponse;
@@ -21,11 +22,18 @@ export function TransactionData({ transaction }: Props) {
 		recognizedPackagesList,
 	});
 
-	const transactionKindName = transaction.transaction?.data.transaction.kind;
+	const transactionKindName = transaction.transaction?.data?.transaction?.kind;
 
-	const isProgrammableTransaction = transactionKindName === "ProgrammableTransaction";
+	const isProgrammableTransaction = transactionKindName === "ProgrammableTransaction"
+		|| transactionKindName === "ProgrammableSystemTransaction";
 
-	const programmableTxn = transaction.transaction!.data.transaction as ProgrammableTransaction;
+	const programmableTxn = isProgrammableTransaction
+		? (transaction.transaction!.data.transaction as ProgrammableTransaction)
+		: null;
+
+	const systemTransaction = !isProgrammableTransaction
+		? transaction.transaction?.data?.transaction as Record<string, any> | undefined
+		: null;
 
 	return (
 		<div className="flex flex-wrap gap-3 pl-1 pr-2 md:gap-6">
@@ -39,16 +47,19 @@ export function TransactionData({ transaction }: Props) {
 
 				{isProgrammableTransaction && (
 					<div data-testid="inputs-card">
-						<InputsCard inputs={programmableTxn.inputs} />
+						<InputsCard inputs={programmableTxn?.inputs ?? []} />
 					</div>
 				)}
 			</section>
 
-			{isProgrammableTransaction && (
+			{(isProgrammableTransaction || systemTransaction || !!summary?.gas) && (
 				<section className="flex w-96 flex-1 flex-col gap-3 md:min-w-transactionColumn md:gap-6">
-					<div data-testid="transactions-card">
-						<TransactionsCard transactions={programmableTxn.transactions} />
-					</div>
+					{isProgrammableTransaction && (
+						<div data-testid="transactions-card">
+							<TransactionsCard transactions={programmableTxn?.transactions ?? []} />
+						</div>
+					)}
+					{systemTransaction && <SystemTransactionCard transaction={systemTransaction} />}
 					<div data-testid="gas-breakdown">
 						<GasBreakdown summary={summary} />
 					</div>

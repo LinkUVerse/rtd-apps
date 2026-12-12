@@ -34,7 +34,7 @@ export function useGetValidatorsApy() {
 
 			const isStakeSubsidyStarted = currentEpoch > stakeSubsidyStartEpoch;
 
-			return validatorApys?.apys.reduce<ApyByValidator>((acc, { apy, address }) => {
+			return validatorApys.apys.reduce<ApyByValidator>((acc, { apy, address }) => {
 				acc[address] = {
 					apy: roundFloat(apy * 100, DEFAULT_APY_DECIMALS),
 					isApyApproxZero: !isStakeSubsidyStarted || apy < MINIMUM_THRESHOLD,

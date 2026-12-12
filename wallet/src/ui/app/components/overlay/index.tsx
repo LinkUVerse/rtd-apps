@@ -32,7 +32,7 @@ function Overlay({
 	showModal,
 	closeOverlay,
 	setShowModal,
-	closeIcon = <X32 fill="currentColor" className="text-rtd-light w-8 h-8" />,
+	closeIcon = <X32 fill="currentColor" className="w-8 h-8" />,
 	background,
 	className,
 	closeLabel,

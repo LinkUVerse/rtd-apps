@@ -20,6 +20,7 @@
 
 .network-item {
 	list-style: none;
+	color: #ffffff;
 	padding: 0 10px;
 	height: 56px;
 	cursor: pointer;
@@ -41,7 +42,7 @@
 		display: flex;
 		width: 100%;
 		cursor: pointer;
-		color: rgb(var(--rtd-text-rgb));
+		color: #ffffff;
 		border-radius: 12px;
 		transition: background-color 180ms ease;
 
@@ -52,13 +53,32 @@
 		@include utils.typography('table/title-sm');
 
 		line-height: 100%;
+		color: #ffffff;
+		opacity: 1;
 	}
 
-	.network-icon {
-		font-size: 16px;
-		color: rgb(var(--rtd-steel-rgb));
-		line-height: 100%;
-		transition: color 0.2s ease-in-out;
+	.network-radio {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		margin-right: 15px;
+		border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.45);
+		box-sizing: border-box;
+		flex: 0 0 24px;
+	}
+
+	.network-radio-active {
+		border-color: rgb(var(--rtd-primary-rgb));
+		background: rgb(var(--rtd-primary-rgb));
+		box-shadow: 0 0 0 4px rgba(var(--rtd-primary-rgb), 0.22);
+	}
+
+	.network-check {
+		width: 18px;
+		height: 18px;
 	}
 
 	&:last-child {
@@ -67,6 +87,7 @@
 
 	.network-active {
 		color: rgb(var(--rtd-primary-rgb));
+		opacity: 1;
 
 		&.custom-rpc-active {
 			color: rgb(var(--rtd-primary-rgb));
@@ -76,6 +97,11 @@
 	.custom-rpc-active {
 		color: rgb(var(--rtd-steel-rgb));
 	}
+}
+
+.network-selected {
+	background: rgba(var(--rtd-primary-rgb), 0.14);
+	box-shadow: inset 0 0 0 1px rgba(var(--rtd-primary-rgb), 0.45);
 }
 
 .selected-network {

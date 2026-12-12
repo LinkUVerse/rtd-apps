@@ -69,18 +69,21 @@ const NetworkSelector = () => {
 									}
 								}
 							}}
-							className={st.networkSelector}
+							className={cl(
+								st.networkSelector,
+								activeApiEnv === apiEnv.env && st.networkSelected,
+							)}
 						>
-							<Check24
+							<span
 								className={cl(
-									st.networkIcon,
-									st.selectedNetwork,
-									activeApiEnv === apiEnv.env && st.networkActive,
-									apiEnv.networkName === API_ENV.customRPC &&
-										isCustomRpcInputVisible &&
-										st.customRpcActive,
+									st.networkRadio,
+									activeApiEnv === apiEnv.env && st.networkRadioActive,
 								)}
-							/>
+							>
+								{activeApiEnv === apiEnv.env ? (
+									<Check24 className={st.networkCheck} />
+								) : null}
+							</span>
 
 							{t(`network.${apiEnv.env}` as MessageKey)}
 						</button>

@@ -7,24 +7,38 @@ import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 
 export const DEFAULT_CHECKPOINTS_LIMIT = 20;
 
-// Fetch transaction blocks
-export function useGetCheckpoints(cursor?: string, limit = DEFAULT_CHECKPOINTS_LIMIT) {
+export type CheckpointBounds = {
+	startCheckpoint?: string;
+	endCheckpoint?: string;
+};
+
+export function useGetCheckpoints(
+	limit = DEFAULT_CHECKPOINTS_LIMIT,
+	bounds: CheckpointBounds = {},
+) {
 	const { client, network } = useExplorerClientContext();
 
 	return useInfiniteQuery<CheckpointPage>({
-		queryKey: ["get-checkpoints", network, limit, cursor],
-		queryFn: async ({ pageParam, signal }) =>
-			await client.getCheckpoints({
+		queryKey: ["get-checkpoints", network, limit, bounds],
+		queryFn: async ({ pageParam, signal }) => {
+			const cursor = pageParam as string | null;
+			const page = await client.getCheckpoints({
+				...bounds,
 				descendingOrder: true,
 				signal,
-				cursor: (pageParam as string | null) ?? cursor,
+				cursor,
 				limit,
-			}),
-		initialPageParam: null,
+			});
+			if (page.hasNextPage && page.nextCursor === cursor) {
+				throw new Error("Checkpoint cursor did not advance");
+			}
+			return page;
+		},
+		initialPageParam: null as string | null,
 		getNextPageParam: ({ hasNextPage, nextCursor }) => (hasNextPage ? nextCursor : null),
 		staleTime: 10 * 1000,
 		gcTime: 24 * 60 * 60 * 1000,
-		retry: false,
+		retry: 2,
 		placeholderData: keepPreviousData,
 	});
 }

@@ -44,6 +44,23 @@ describe("内置 NetworkProfile 显式配置", () => {
   });
 });
 
+it.each([API_ENV.mainnet, API_ENV.testNet, API_ENV.devNet])(
+  "公共网络 %s 未注入完整 profile 时保持未配置，不推导旧 URL",
+  (env) => {
+    for (const source of [undefined, "", "{}"]) {
+      expect(selectBuiltinProfile(env, source).state).toBe("unconfigured");
+    }
+    for (const source of ["[]", "malformed", `{"${env}":null}`]) {
+      expect(selectBuiltinProfile(env, source).state).toBe("invalid");
+    }
+    const selected = selectBuiltinProfile(
+      env,
+      JSON.stringify({ [env]: profileFixture() }),
+    );
+    expect(selected.state).toBe("configured");
+  },
+);
+
 it.each(["graphqlUrl", "archiveGrpcWeb"] as const)(
   "built-in profile missing %s cannot silently become Fullnode-only",
   (field) => {

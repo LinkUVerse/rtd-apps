@@ -33,16 +33,14 @@ export function useCursorPagination<T>(query: UseInfiniteQueryResult<InfiniteDat
 		pagination: {
 			onFirst: () => setCurrentPage(0),
 			onNext: () => {
-				if (!query.data || query.isFetchingNextPage) {
+				if (!query.data || query.isFetchingNextPage) return;
+				if (currentPage < query.data.pages.length - 1) {
+					setCurrentPage(currentPage + 1);
 					return;
 				}
-
-				// Make sure we are at the end before fetching another page
-				if (currentPage >= query.data.pages.length - 1) {
-					query.fetchNextPage();
-				}
-
-				setCurrentPage(currentPage + 1);
+				void query.fetchNextPage()
+					.then(() => setCurrentPage((page) => page + 1))
+					.catch(() => undefined);
 			},
 			onPrev: () => {
 				setCurrentPage(Math.max(currentPage - 1, 0));

@@ -34,7 +34,8 @@ export function TransactionView({ transaction }: { transaction: RtdTransactionBl
 
 	const transactionKindName = transaction.transaction?.data.transaction?.kind;
 
-	const isProgrammableTransaction = transactionKindName === "ProgrammableTransaction";
+	const isProgrammableTransaction = transactionKindName === "ProgrammableTransaction"
+		|| transactionKindName === "ProgrammableSystemTransaction";
 
 	const leftPane = {
 		panel: (

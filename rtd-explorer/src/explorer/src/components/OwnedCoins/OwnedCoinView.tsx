@@ -62,7 +62,7 @@ export default function OwnedCoinView({ coin, id }: OwnedCoinViewProps) {
 
 				<div className="flex w-[25%] pl-2">
 					<Text color={coin.isRecognized ? "steel-darker" : "gray-60"} variant="body/medium">
-						{coin.coinObjectCount}
+						{coin.coinObjectCount ?? "--"}
 					</Text>
 				</div>
 

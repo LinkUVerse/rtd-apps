@@ -9,14 +9,24 @@ import { useSearchParamsMerged } from "~/ui/utils/LinkWithQuery";
 const TRANSACTIONS_LIMIT = 20;
 
 export function Recent() {
-	const [searchParams] = useSearchParamsMerged();
+	const [searchParams, setSearchParams] = useSearchParamsMerged();
+	const activeTab = searchParams.get("tab");
+
+	const handleTabChange = (tab: string) => {
+		setSearchParams({ ...Object.fromEntries(searchParams.entries()), tab }, { replace: true });
+	};
 
 	return (
 		<PageLayout
 			content={
 				<div data-testid="transaction-page" id="transaction" className="mx-auto">
 					<ErrorBoundary>
-						<Activity initialLimit={TRANSACTIONS_LIMIT} initialTab={searchParams.get("tab")} />
+						<Activity
+							initialLimit={TRANSACTIONS_LIMIT}
+							initialTab={activeTab}
+							activeTab={activeTab}
+							onTabChange={handleTabChange}
+						/>
 					</ErrorBoundary>
 				</div>
 			}

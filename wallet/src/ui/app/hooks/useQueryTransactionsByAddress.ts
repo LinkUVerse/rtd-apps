@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 export function useQueryTransactionsByAddress(address: string | null) {
   const interval = useFeatureValue(
     FEATURES.WALLET_ACTIVITY_REFETCH_INTERVAL,
-    20_000,
+    60_000,
   );
   const rpc = useWalletRpc();
   const history = useWalletAccountHistory(address, interval);

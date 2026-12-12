@@ -16,10 +16,13 @@ import {
 	type RefObject,
 } from "react";
 
-import { shortenAddress } from "@polymedia/suitcase-core";
 import { useOnClickOutside } from "./hooks/useOnClickOutside";
 import { LoadingIndicator } from "./LoadingIndicator";
 import { Text } from "./Text";
+
+function shortenAddress(value: string): string {
+	return value.length <= 12 ? value : `0x${value.slice(2, 6)}…${value.slice(-4)}`;
+}
 
 export type ComboboxItem = {
 	value: string;

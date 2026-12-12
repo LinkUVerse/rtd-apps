@@ -4,7 +4,11 @@
     "license": "Apache-2.0",
     "scripts": {
         "clean": "turbo run clean && rm -rf dist/ node_modules/ .turbo/ src/rtd*/build/",
-        "lint": "turbo run lint"
+        "lint": "turbo run lint",
+        "typecheck": "pnpm --dir src/explorer typecheck",
+        "test": "pnpm --dir src/explorer test",
+        "verify:rtd-sdk": "node ../../rtd-ts-sdk/scripts/verify-consumer-source-lock.mjs --consumer src/explorer --sdk ../../rtd-ts-sdk",
+        "build": "pnpm --dir src/explorer build"
     },
     "devDependencies": {
         "@eslint/compat": "^1.2.6",

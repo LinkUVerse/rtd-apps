@@ -62,10 +62,13 @@ function ReceiptPage() {
   const facts = selectReceiptFacts(details, stored.data);
   const data = facts.transaction;
   const local = useLocalActivityEntry(activeAddress, transactionId);
-  const indexing = useReceiptIndexing(
-    transactionId,
-    facts.conflict ? null : (facts.receipt?.checkpoint ?? data?.checkpoint),
-  );
+  // Rich details already contain the receipt and balance effects. Only a
+  // local-only terminal receipt needs an independent asset-coverage check.
+  const indexingCheckpoint =
+    !data && !isPending && !isError && !facts.conflict
+      ? (facts.receipt?.checkpoint ?? null)
+      : null;
+  const indexing = useReceiptIndexing(transactionId, indexingCheckpoint);
 
   const navigate = useNavigate();
   // return to previous route or from param if available
@@ -169,8 +172,11 @@ function ReceiptPage() {
               {t("receipt.factMismatch")}
             </ReceiptNotice>
           )}
-          {facts.confirmed !== undefined &&
+          {!data &&
+            !isPending &&
+            !isError &&
             !facts.conflict &&
+            facts.receipt?.checkpoint != null &&
             indexing.data === false && (
               <ReceiptNotice>{t("receipt.indexingPending")}</ReceiptNotice>
             )}
@@ -210,7 +216,7 @@ function ReceiptPage() {
               className={styles.action}
               onClick={() => {
                 void refetch();
-                void indexing.refetch();
+                if (indexingCheckpoint !== null) void indexing.refetch();
                 void stored.refetch();
               }}
             >

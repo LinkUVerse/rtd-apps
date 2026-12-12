@@ -10,6 +10,7 @@ import { ArrowRight12 } from "rtd-apps-icons";
 import type { RtdMoveNormalizedFunction } from "~/types/explorerViewModels";
 import { Transaction } from "rtd-typescript/transactions";
 import { Button } from "@linku/ui";
+import { Banner } from "~/ui/Banner";
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useMemo } from "react";
@@ -24,6 +25,7 @@ import { getSerializationTypesAndValue } from "./serializer";
 import { createBcsType } from "./bcs-argument";
 import { useFunctionParamsDetails } from "./useFunctionParamsDetails";
 import { useFunctionTypeArguments } from "./useFunctionTypeArguments";
+import { useI18n } from "~/i18n";
 
 const argsSchema = z.object({
     params: z.optional(z.array(z.string().trim().min(1))),
@@ -45,6 +47,7 @@ export function ModuleFunction({
     functionName,
     functionDetails,
 }: ModuleFunctionProps) {
+    const { t } = useI18n();
     const currentAccount = useCurrentAccount();
     const rtdClient = useExplorerClient();
     const { mutateAsync: signTransaction } = useExplorerSignTransaction();
@@ -65,6 +68,9 @@ export function ModuleFunction({
     const execute = useMutation({
         mutationFn: async ({ params, types }: TypeOf<typeof argsSchema>) =>
         {
+            if (!functionDetails.abiComplete) {
+                throw new Error(t("Move function ABI is incomplete; execution is disabled."));
+            }
             if (!currentAccount) {
                 return;
             }
@@ -136,14 +142,14 @@ export function ModuleFunction({
                 },
             });
 
-            if (resp.effects?.status.status === "failure") {
-                throw new Error(resp.effects.status.error || "Transaction failed");
+            if (resp.error || resp.effects?.status.success === false) {
+                throw new Error(resp.error || resp.effects.status.error || t("Transaction failed"));
             }
             return resp;
         },
     });
 
-    const isExecuteDisabled = isValidating || !isValid || isSubmitting || !currentAccount;
+    const isExecuteDisabled = isValidating || !isValid || isSubmitting || !currentAccount || !functionDetails.abiComplete;
 
     return (
         <DisclosureBox defaultOpen={defaultOpen} title={functionName}>
@@ -156,41 +162,45 @@ export function ModuleFunction({
                 autoComplete="off"
                 className="flex flex-col flex-nowrap items-stretch gap-4"
             >
-
+                {!functionDetails.abiComplete && (
+                    <Banner variant="warning" fullWidth>
+                        {t("Move function ABI is incomplete; execution is disabled.")}
+                    </Banner>
+                )}
                 <div className="flex w-11/12 flex-1 gap-1 text-body font-semibold text-gray-90 pt-2">
-                    type arguments:
+                    {t("type arguments:")}
                 </div>
                 {typeArguments.map((aTypeArgument, index) => (
                     <Input
                         key={index}
-                        label={`Type${index}`}
+                        label={t("Type {index}", { index })}
                         {...register(`types.${index}` as const)}
                         placeholder={aTypeArgument}
                     />
                 ))}
-                {typeArguments.length === 0 && <Label label="none" />}
+                {typeArguments.length === 0 && <Label label={t("none")} />}
 
                 <div className="flex w-11/12 flex-1 gap-1 text-body font-semibold text-gray-90 pt-2">
-                    arguments:
+                    {t("arguments:")}
                 </div>
                 {paramsDetails.map(({ paramTypeText }, index) => (
                     <Input
                         key={index}
-                        label={`Arg${index}`}
+                        label={t("Arg {index}", { index })}
                         {...register(`params.${index}` as const)}
                         placeholder={paramTypeText}
                         disabled={isSubmitting}
                     />
                 ))}
-                {paramsDetails.length === 0 && <Label label="none" />}
+                {paramsDetails.length === 0 && <Label label={t("none")} />}
 
                 <div className="flex w-11/12 flex-1 gap-1 text-body font-semibold text-gray-90 pt-2">
-                    returns:
+                    {t("returns:")}
                 </div>
                 {returnDetails.map(({ paramTypeText }, index) => (
                     <Label key={index} label={paramTypeText} />
                 ))}
-                {returnDetails.length === 0 && <Label label="nothing" />}
+                {returnDetails.length === 0 && <Label label={t("nothing")} />}
 
                 <div className="flex items-stretch justify-end gap-1.5 py-1.5">
                     <Button
@@ -199,12 +209,12 @@ export function ModuleFunction({
                         disabled={isExecuteDisabled}
                         loading={execute.isPending}
                     >
-                        Execute
+                        {t("Execute")}
                     </Button>
                     <ConnectButton
                         children={
                             <>
-                                Connect Wallet
+                                {t("Connect Wallet")}
                                 <ArrowRight12 fill="currentColor" className="-rotate-45" />
                             </>
                         }
@@ -219,7 +229,7 @@ export function ModuleFunction({
 
                 {execute.error || execute.data ? (
                     <FunctionExecutionResult
-                        error={execute.error ? (execute.error).message || "Error" : false}
+                        error={execute.error ? (execute.error).message || t("Error") : false}
                         result={execute.data || null}
                         onClear={() => {
                             execute.reset();

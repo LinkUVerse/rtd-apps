@@ -24,15 +24,13 @@ export const genTableDataFromEpochsData = (
 				<EpochLink epoch={epoch.epoch.toString()} />
 			</HighlightedTableCol>
 		),
-		transactions: <Text variant="bodySmall/medium">{epoch.epochTotalTransactions}</Text>,
+		transactions: <Text variant="bodySmall/medium">{epoch.epochTotalTransactions ?? "--"}</Text>,
 		stakeRewards: <RtdAmount amount={epoch.endOfEpochInfo?.totalStakeRewardsDistributed} />,
 		checkpointSet: (
 			<div>
-				<CheckpointSequenceLink sequence={epoch.firstCheckpointId.toString()} />
+				{epoch.firstCheckpointId ? <CheckpointSequenceLink sequence={epoch.firstCheckpointId} /> : "--"}
 				{" - "}
-				<CheckpointSequenceLink
-					sequence={epoch.endOfEpochInfo?.lastCheckpointId.toString() ?? ""}
-				/>
+				{epoch.endOfEpochInfo?.lastCheckpointId ? <CheckpointSequenceLink sequence={epoch.endOfEpochInfo.lastCheckpointId} /> : "--"}
 			</div>
 		),
 		storageNetInflow: (
@@ -40,7 +38,7 @@ export const genTableDataFromEpochsData = (
 				<RtdAmount amount={getEpochStorageFundFlow(epoch.endOfEpochInfo).netInflow} />
 			</div>
 		),
-		time: <TxTimeType timestamp={Number(epoch.endOfEpochInfo?.epochEndTimestamp ?? 0)} />,
+		time: epoch.endOfEpochInfo?.epochEndTimestamp ? <TxTimeType timestamp={Number(epoch.endOfEpochInfo.epochEndTimestamp)} /> : "--",
 	})),
 	columns: [
 		{

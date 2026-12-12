@@ -156,8 +156,13 @@ const commonConfig: () => Promise<Configuration> = async () => {
           loader: "ts-loader",
           options: {
             configFile: TS_CONFIG_FILE,
+            // Type-check only modules that actually reach the bundle; otherwise
+            // unrelated test imports pull cross-package sources into the build.
+            onlyCompileBundledFiles: true,
           },
-          exclude: /node_modules/,
+          // Tests are type-checked by vitest; compiling them into the extension
+          // lets a single cross-package test import break the production build.
+          exclude: [/node_modules/, /\.test\.(ts|tsx)$/],
         },
         {
           test: /\.(s)?css$/i,

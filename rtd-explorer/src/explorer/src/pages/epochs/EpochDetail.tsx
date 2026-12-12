@@ -82,10 +82,8 @@ export default function EpochDetail() {
 
 	const { fundInflow, fundOutflow, netInflow } = getEpochStorageFundFlow(epochData.endOfEpochInfo);
 
-	// cursor should be the sequence number of the last checkpoint + 1  if we want to query with desc. order
-	const initialCursorPlusOne = epochData.endOfEpochInfo?.lastCheckpointId
-		? (BigInt(epochData.endOfEpochInfo.lastCheckpointId) + 1n).toString()
-		: undefined;
+	// Numeric epoch bounds are separate from opaque pagination cursors.
+	const lastCheckpoint = epochData.endOfEpochInfo?.lastCheckpointId ?? undefined;
 
 	return (
 		<PageLayout
@@ -135,8 +133,8 @@ export default function EpochDetail() {
 						</TabsList>
 						<TabsContent value="checkpoints">
 							<CheckpointsTable
-								initialCursor={initialCursorPlusOne}
-								maxCursor={epochData.firstCheckpointId}
+								endCheckpoint={lastCheckpoint}
+								startCheckpoint={epochData.firstCheckpointId ?? undefined}
 								initialLimit={20}
 							/>
 						</TabsContent>

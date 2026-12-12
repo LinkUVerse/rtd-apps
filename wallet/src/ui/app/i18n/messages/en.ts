@@ -447,6 +447,7 @@ const en = {
   "activity.confirming": "Confirming",
   "activity.limited":
     "This history covers supported account activity in the displayed window. Complete account history has not been certified.",
+  "activity.noHistory": "No transaction history yet",
   "activity.windowEmpty": "No supported activity was found in this window.",
   "activity.refresh": "Refresh activity",
   "activity.showingCached": "Updating · Last {time}",

@@ -22,6 +22,11 @@ const m = vi.hoisted(() => ({
   isPending: false,
   isFetching: false,
   readAdmission: undefined as WalletReadAdmissionView | undefined,
+  refetch: vi.fn(),
+  loadMore: vi.fn(),
+  loadingMore: false,
+  hasMore: false,
+  loadMoreError: null as Error | null,
 }));
 const p = vi.hoisted(() => ({
   rows: [] as WalletHistoryTransaction[],
@@ -35,6 +40,11 @@ vi.mock("_hooks", () => ({
     error: m.error,
     isPending: m.isPending,
     isFetching: m.isFetching,
+    refetch: m.refetch,
+    hasMore: m.hasMore,
+    loadMore: m.loadMore,
+    loadingMore: m.loadingMore,
+    loadMoreError: m.loadMoreError,
   }),
 }));
 vi.mock("_src/ui/app/hooks/usePendingActivity", () => ({
@@ -92,6 +102,11 @@ beforeEach(() => {
   m.isPending = false;
   m.isFetching = false;
   m.readAdmission = undefined;
+  m.refetch.mockReset().mockResolvedValue(undefined);
+  m.loadMore.mockReset().mockResolvedValue(undefined);
+  m.loadingMore = false;
+  m.hasMore = false;
+  m.loadMoreError = null;
   p.rows = [];
   p.pending = new Set();
   p.confirmed = new Set();
@@ -111,14 +126,14 @@ function pendingRow(digest = "pending-1"): WalletHistoryTransaction {
     kioskTransfers: null,
   };
 }
-async function render(check: (node: HTMLElement) => void) {
+async function render(check: (node: HTMLElement) => void | Promise<void>) {
   const node = document.createElement("div"),
     root = createRoot(node);
   try {
     await act(async () =>
       root.render(h(MemoryRouter, { children: h(CompletedTransactions) })),
     );
-    check(node);
+    await check(node);
   } finally {
     await act(async () => root.unmount());
   }
@@ -152,7 +167,7 @@ it("从无地址与错误状态恢复时 hook 顺序保持稳定", async () => {
     expect(node.textContent).toContain("activity.window");
     m.error = new Error("coverage unavailable");
     await act(async () => root.render(view()));
-    expect(node.textContent).toBe("查询失败，请稍后重新查询");
+    expect(node.textContent).toContain("查询失败，请稍后重新查询");
     m.error = null;
     await act(async () => root.render(view()));
     expect(node.textContent).toContain("activity.window");
@@ -210,7 +225,7 @@ it("刷新失败不展示缓存中的历史记录或空窗口结论", async () =
   m.history = await fixture.reader.read(sender);
   m.error = new Error("coverage unavailable");
   await render((node) => {
-    expect(node.textContent).toBe("查询失败，请稍后重新查询");
+    expect(node.textContent).toContain("查询失败，请稍后重新查询");
     expect(node.textContent).not.toContain("coverage unavailable");
     expect(node.querySelector("a")).toBeNull();
   });
@@ -318,6 +333,43 @@ it("读取失败时不展示缓存的旧活动", async () => {
     expect(
       node.querySelector('[data-testid="activity-cached-banner"]'),
     ).toBeNull();
+  });
+});
+it("首次读取失败提供主动重试，并在重试期间显示忙碌状态", async () => {
+  m.error = new DOMException("deadline", "TimeoutError");
+  let release: (() => void) | undefined;
+  m.refetch.mockImplementation(
+    () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+  );
+  await render(async (node) => {
+    expect(node.textContent).toContain("查询服务暂不可用，请稍后重试");
+    const retry = node.querySelector(
+      '[data-testid="retry-activity"]',
+    ) as HTMLButtonElement;
+    expect(retry.textContent).toContain("common.retry");
+    await act(async () => retry.click());
+    expect(m.refetch).toHaveBeenCalledWith({ cancelRefetch: false });
+    expect(retry.getAttribute("aria-busy")).toBe("true");
+    expect(retry.disabled).toBe(true);
+    await act(async () => release?.());
+  });
+});
+it("更早一页读取失败时保留当前列表并提供单独重试", async () => {
+  const fixture = await historyFixture();
+  m.history = await fixture.reader.read(sender);
+  m.hasMore = true;
+  m.loadMoreError = new DOMException("deadline", "TimeoutError");
+  await render(async (node) => {
+    expect(node.querySelector("a")).not.toBeNull();
+    const retry = node.querySelector(
+      '[data-testid="retry-load-more-activity"]',
+    ) as HTMLButtonElement;
+    expect(retry.textContent).toContain("common.retry");
+    await act(async () => retry.click());
+    expect(m.loadMore).toHaveBeenCalledOnce();
   });
 });
 it("本地已验证成功的交易在检查点返回前立即展示为已完成", async () => {

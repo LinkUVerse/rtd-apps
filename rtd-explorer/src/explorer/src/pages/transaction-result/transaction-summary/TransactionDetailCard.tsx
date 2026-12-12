@@ -55,7 +55,7 @@ export function TransactionDetailCard({
 						{sender && (
 							<TransactionDetail
 								label={t("Sender")}
-								value={<AddressLink address={domainName ?? sender} />}
+								value={<AddressLink address={sender} label={domainName ?? undefined} />}
 							/>
 						)}
 						{checkpoint && (

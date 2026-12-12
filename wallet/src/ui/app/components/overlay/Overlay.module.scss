@@ -40,12 +40,16 @@
 .close-overlay {
 	display: flex;
 	width: 44px;
+	height: 44px;
+	align-items: center;
 	justify-content: center;
-	align-content: center;
-	margin: auto;
+	margin: 6px auto 10px;
 	cursor: pointer;
-	background: transparent;
-	border: none;
+	background: rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 50%;
+	color: #ffffff;
+	transition: background-color 150ms ease, border-color 150ms ease;
 
 	.close {
 		color: rgb(var(--rtd-primary-soft-rgb));
@@ -57,8 +61,10 @@
 		font-size: 25px;
 	}
 
-	:hover {
+	&:hover {
 		color: colors.$white;
+		background: rgba(255, 255, 255, 0.2);
+		border-color: rgba(255, 255, 255, 0.35);
 	}
 }
 

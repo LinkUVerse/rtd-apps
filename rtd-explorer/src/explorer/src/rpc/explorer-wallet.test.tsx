@@ -22,6 +22,7 @@ afterEach(() => {
   caches.forEach((cache) => cache.clear());
   caches.length = 0;
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 function wrapper(network: string, burner = false) {
@@ -81,6 +82,9 @@ it("reuses the Kit under StrictMode and keeps explicit lower-case SDK network/cl
   expect(fetch).not.toHaveBeenCalled();
 });
 it("disconnected signing is rejected before invoking a wallet", async () => {
+  vi.stubEnv("VITE_DEVNET_GRPC_URL", "http://fullnode.test");
+  vi.stubEnv("VITE_DEVNET_ARCHIVE_GRPC_URL", "http://archive.test");
+  vi.stubEnv("VITE_DEVNET_GRAPHQL_URL", "http://graphql.test/graphql");
   const result = renderHook(consumer, { wrapper: wrapper("DEVNET") });
   const sign = vi.spyOn(result.result.current.kit, "signTransaction");
   await expect(

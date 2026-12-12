@@ -107,6 +107,32 @@ describe("WalletLedgerReader history", () => {
     expect(session.cacheKey).not.toBe("");
   });
 
+  it("gives the three-stage history read a larger budget than a single detail lookup", async () => {
+    const session = new WalletReadSession(
+      validateNetworkProfile(profileFixture()),
+    );
+    const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+      grpcResponse(
+        GrpcTypes.GetServiceInfoResponse.toBinary({
+          chainId: session.profile.expectedGenesisDigest,
+          checkpointHeight: 30n,
+          lowestAvailableCheckpoint: 0n,
+        }),
+      ),
+    );
+    const reader = new HistoryReader(session, async function* () {}, fetch);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    try {
+      await reader.historyPage("0x" + "a".repeat(64));
+      expect(timeout.mock.calls.map(([milliseconds]) => milliseconds)).toContain(
+        40_000,
+      );
+    } finally {
+      timeout.mockRestore();
+      session.close();
+    }
+  });
+
   it("rejects a cursor that is not the exact opaque encoding", async () => {
     const session = new WalletReadSession(
       validateNetworkProfile(profileFixture()),

@@ -418,6 +418,7 @@ const zhCN: Record<keyof typeof en, string> = {
   "activity.confirming": "确认中",
   "activity.limited":
     "此记录覆盖所示窗口内受支持的账户活动，尚不能证明账户历史全集。",
+  "activity.noHistory": "暂无历史交易",
   "activity.windowEmpty": "此窗口内未发现受支持的账户活动。",
   "activity.refresh": "刷新活动",
   "activity.showingCached": "后台更新 · 上次 {time}",

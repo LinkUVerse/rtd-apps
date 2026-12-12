@@ -34,8 +34,15 @@ import { VALIDATOR_LOW_STAKE_GRACE_PERIOD } from "~/utils/validatorConstants";
 
 const identity: Translate = (source) => source;
 
+type ValidatorSummary = Pick<RtdValidatorSummary, "name" | "imageUrl" | "rtdAddress"> & {
+	stakingPoolRtdBalance: string | null;
+	nextEpochGasPrice: string | null;
+	commissionRate: string | null;
+	votingPower: string | null;
+};
+
 export function validatorsTableData(
-	validators: Pick<RtdValidatorSummary, "name" | "imageUrl" | "rtdAddress" | "stakingPoolRtdBalance" | "nextEpochGasPrice" | "commissionRate" | "votingPower">[],
+	validators: ValidatorSummary[],
 	atRiskValidators: [string, string][],
 	validatorEvents: RtdEvent[],
 	rollingAverageApys: ApyByValidator | null,
@@ -73,11 +80,11 @@ export function validatorsTableData(
 						isApyApproxZero,
 					},
 					nextEpochGasPrice: validator.nextEpochGasPrice,
-					commission: Number(validator.commissionRate) / 100,
+					commission: validator.commissionRate === null ? null : Number(validator.commissionRate) / 100,
 					img: img,
 					address: validator.rtdAddress,
 					lastReward: lastReward ?? null,
-					votingPower: Number(validator.votingPower) / 100,
+					votingPower: validator.votingPower === null ? null : Number(validator.votingPower) / 100,
 					atRisk: isAtRisk ? VALIDATOR_LOW_STAKE_GRACE_PERIOD - Number(atRiskValidator[1]) : null,
 				};
 			}),
@@ -151,7 +158,7 @@ export function validatorsTableData(
 					const commissionRate = props.getValue();
 					return (
 						<Text variant="bodySmall/medium" color="steel-darker">
-							{commissionRate}%
+							{commissionRate === null ? "--" : `${commissionRate}%`}
 						</Text>
 					);
 				},
@@ -179,7 +186,7 @@ export function validatorsTableData(
 					const votingPower = props.getValue();
 					return (
 						<Text variant="bodySmall/medium" color="steel-darker">
-							{votingPower}%
+							{votingPower === null ? "--" : `${votingPower}%`}
 						</Text>
 					);
 				},
@@ -298,8 +305,6 @@ function ValidatorPageResult() {
 
 									<div className="flex flex-col gap-8 md:flex-row">
 										<div className="flex flex-col gap-8">
-											<Stats label={t("Participation")} tooltip={t("Coming soon")} unavailable />
-
 											<Stats
 												label={t("Last Epoch Rewards")}
 												tooltip={t("The stake rewards collected during the last epoch.")}

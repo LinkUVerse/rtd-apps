@@ -216,6 +216,8 @@ function OwnerCard({
 						<ObjectLink objectId={objOwner.ObjectOwner} />
 					) : "AddressOwner" in objOwner ? (
 						<AddressOwner address={objOwner.AddressOwner} />
+						) : "ConsensusAddressOwner" in objOwner ? (
+							<AddressOwner address={objOwner.ConsensusAddressOwner.owner} />
 					) : (
 						<Text variant="pBodySmall/medium" color="gray-90">
 							{t("Unknown")}

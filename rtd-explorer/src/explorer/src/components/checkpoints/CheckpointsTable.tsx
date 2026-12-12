@@ -21,39 +21,32 @@ type Props = {
 	disablePagination?: boolean;
 	refetchInterval?: number;
 	initialLimit?: number;
-	initialCursor?: string;
-	maxCursor?: string;
+	startCheckpoint?: string;
+	endCheckpoint?: string;
 };
 
 export function CheckpointsTable({
 	disablePagination,
 	initialLimit = DEFAULT_CHECKPOINTS_LIMIT,
-	initialCursor,
-	maxCursor,
+	startCheckpoint,
+	endCheckpoint,
 }: Props) {
 	const [limit, setLimit] = useState(initialLimit);
 	const { t } = useI18n();
 
 	const countQuery = useExplorerQuery("getLatestCheckpointSequenceNumber");
 
-	const checkpoints = useGetCheckpoints(initialCursor, limit);
+	const checkpoints = useGetCheckpoints(limit, { startCheckpoint, endCheckpoint });
 
 	const { data, isFetching, pagination, isPending, isError } = useCursorPagination(checkpoints);
 
 	const count = useMemo(() => {
-		if (maxCursor) {
-			if (initialCursor) {
-				return Number(initialCursor) - Number(maxCursor);
-			} else if (!isError && checkpoints.data) {
-				// Special case for ongoing epoch
-				return Number(checkpoints.data.pages[0].data[0].sequenceNumber) - Number(maxCursor);
-			} else {
-				return 0;
-			}
-		} else {
-			return Number(countQuery.data ?? 0);
-		}
-	}, [countQuery.data, initialCursor, maxCursor, checkpoints, isError]);
+		if (!startCheckpoint) return countQuery.data ? Number(countQuery.data) + 1 : null;
+		const upper = endCheckpoint ?? countQuery.data;
+		if (!upper) return null;
+		const total = BigInt(upper) - BigInt(startCheckpoint) + 1n;
+		return total <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(total) : null;
+	}, [countQuery.data, startCheckpoint, endCheckpoint]);
 
 	const cardData = data ? genTableDataFromCheckpointsData(data, t) : undefined;
 
@@ -84,12 +77,7 @@ export function CheckpointsTable({
 
 			<div className="flex justify-between">
 				{!disablePagination ? (
-					<Pagination
-						{...pagination}
-						hasNext={
-							maxCursor ? Number(data?.nextCursor) > Number(maxCursor) : pagination.hasNext
-						}
-					/>
+					<Pagination {...pagination} />
 				) : (
 					<Link
 						to="/recent?tab=checkpoints"

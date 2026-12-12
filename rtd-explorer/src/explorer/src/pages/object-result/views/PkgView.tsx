@@ -46,7 +46,7 @@ function PkgView({ data }: { data: DataType }) {
 
 	const checkIsPropertyType = (value: any) => ["number", "string"].includes(typeof value);
 
-	const properties = Object.entries(viewedData.data?.contents)
+	const properties = Object.entries(viewedData.data?.contents ?? {})
 		.filter(([key, _]) => key !== "name")
 		.filter(([_, value]) => checkIsPropertyType(value));
 

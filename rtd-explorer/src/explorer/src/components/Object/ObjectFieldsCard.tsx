@@ -20,7 +20,7 @@ const DEFAULT_FIELDS_COUNT_TO_SHOW_SEARCH = 10;
 
 type ObjectFieldsProps = {
 	id: string;
-	normalizedStructData?: RtdMoveNormalizedStruct;
+	normalizedStructData?: RtdMoveNormalizedStruct | null;
 	rtdObjectResponseData?: RtdObjectResponse;
 	loading: boolean;
 	error: boolean;

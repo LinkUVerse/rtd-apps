@@ -17,7 +17,14 @@ const EXPLORER_DEV_PORT = Number(process.env.EXPLORER_DEV_PORT || 5180);
  * archive GraphQL endpoints so dev does not depend on permissive CORS or on
  * importing the local CA into the browser.
  */
+const archiveGrpcTarget = process.env.VITE_ARCHIVE_GRPC_URL || "http://127.0.0.1:43404";
+
 const devProxy = {
+    "/archive-grpc": {
+        target: archiveGrpcTarget,
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/archive-grpc/, ""),
+    },
     "/fullnode": {
         target: "http://127.0.0.1:43350",
         changeOrigin: true,

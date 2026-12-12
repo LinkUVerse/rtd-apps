@@ -11,7 +11,7 @@ export type FooterItems = FooterItem[];
 
 export const footerLinks = [
 	{ title: "Overview", href: "/" },
-	{ title: "Activity", href: "/recent" },
+	{ title: "Transaction Blocks", href: "/recent" },
 	{ title: "Checkpoints", href: "/recent?tab=checkpoints" },
 	{ title: "Epochs", href: "/recent?tab=epochs" },
 	{ title: "Validators", href: "/validators" },

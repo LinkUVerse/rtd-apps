@@ -72,10 +72,12 @@ const Tabs = forwardRef<
 const TabsList = forwardRef<
 	ElementRef<typeof TabsPrimitive.List>,
 	ComponentPropsWithoutRef<typeof TabsPrimitive.List> & TabListStylesProps
->(({ fullWidth, disableBottomBorder, gap, ...props }, ref) => (
+>(({ fullWidth, disableBottomBorder, gap, className, ...props }, ref) => (
 	<TabsPrimitive.List
 		ref={ref}
-		className={tabListStyles({ fullWidth, disableBottomBorder, gap })}
+		// `className` used to be spread after the computed classes, which
+		// silently dropped `flex items-center` and stacked the triggers.
+		className={clsx(tabListStyles({ fullWidth, disableBottomBorder, gap }), className)}
 		{...props}
 	/>
 ));

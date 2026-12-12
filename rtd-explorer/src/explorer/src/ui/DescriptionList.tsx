@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { cva, type VariantProps } from "class-variance-authority";
+import clsx from "clsx";
 
 import type { ReactNode } from "react";
 
@@ -51,8 +52,9 @@ export function DescriptionItem({ title, align, labelWidth, children }: Descript
 
 export type DescriptionListProps = {
 	children: ReactNode;
+	className?: string;
 };
 
-export function DescriptionList({ children }: DescriptionListProps) {
-	return <dl className="mt-4 flex flex-col gap-4">{children}</dl>;
+export function DescriptionList({ children, className }: DescriptionListProps) {
+	return <dl className={clsx("mt-4 flex flex-col gap-4", className)}>{children}</dl>;
 }

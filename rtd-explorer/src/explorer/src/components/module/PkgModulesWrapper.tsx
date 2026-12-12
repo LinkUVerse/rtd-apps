@@ -10,6 +10,8 @@ import { useBreakpoint } from "~/hooks/useBreakpoint";
 import { SplitPanes } from "~/ui/SplitPanes";
 import { TabHeader } from "~/ui/Tabs";
 import { ListItem, VerticalList } from "~/ui/VerticalList";
+import { Banner } from "~/ui/Banner";
+import { useI18n } from "~/i18n";
 import { useSearchParamsMerged } from "~/ui/utils/LinkWithQuery";
 import { ModuleCodeTabs } from "./ModuleCodeTabs";
 import { ModuleFunctionsInteraction } from "./module-functions-interaction";
@@ -140,4 +142,9 @@ function PkgModuleViewWrapper({ id, modules, splitPanelOrientation }: Props) {
 		</div>
 	);
 }
-export default PkgModuleViewWrapper;
+export default function PkgModulesWrapper(props: Props) {
+	const { t } = useI18n();
+	return props.modules.length === 0
+		? <Banner variant="warning" fullWidth>{t("Package bytecode is unavailable")}</Banner>
+		: <PkgModuleViewWrapper {...props} />;
+}

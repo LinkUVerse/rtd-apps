@@ -1,6 +1,6 @@
 module test::gen_test
 {
-    use sui::event;
+    use rtd::event;
 
     public struct GenTest<T: drop> has key, store {
         id: UID,

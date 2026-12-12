@@ -14,7 +14,7 @@ import { LanguageToggle } from "./LanguageToggle";
 
 const NAV_ITEMS = [
 	{ label: "Overview", to: "/" },
-	{ label: "Activity", to: "/recent", tab: "transactions" },
+	{ label: "Transaction Blocks", to: "/recent", tab: "transactions" },
 	{ label: "Checkpoints", to: "/recent?tab=checkpoints", tab: "checkpoints" },
 	{ label: "Epochs", to: "/recent?tab=epochs", tab: "epochs" },
 	{ label: "Validators", to: "/validators" },

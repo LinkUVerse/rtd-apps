@@ -33,7 +33,7 @@ export type ImageIconProps = {
 
 function FallBackAvatar({ fallback }: { fallback: string }) {
 	return (
-		<div className="flex h-full w-full items-center justify-center bg-gradient-to-r from-gradient-blue-start to-gradient-blue-end">
+		<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-90 via-rtd-dark to-black font-semibold tracking-[0.08em] text-white ring-1 ring-inset ring-white/25">
 			{fallback?.slice(0, 2)}
 		</div>
 	);

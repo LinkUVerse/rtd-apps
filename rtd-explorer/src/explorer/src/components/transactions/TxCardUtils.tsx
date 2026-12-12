@@ -21,7 +21,12 @@ export const genTableDataFromTxData = (
 ) => ({
 	data: results.map((transaction) => {
 		const status = transaction.effects?.status.status;
-		const sender = transaction.transaction?.data.sender;
+		const transactionData = transaction.transaction?.data;
+		const sender = transactionData?.sender;
+		const programmableTransaction = transactionData?.transaction?.kind === "ProgrammableTransaction"
+			|| transactionData?.transaction?.kind === "ProgrammableSystemTransaction"
+			? transactionData.transaction
+			: null;
 
 		return {
 			date: (
@@ -45,9 +50,7 @@ export const genTableDataFromTxData = (
 			),
 			txns: (
 				<div>
-					{transaction.transaction?.data.transaction.kind === "ProgrammableTransaction"
-						? transaction.transaction.data.transaction.transactions.length
-						: "--"}
+					{programmableTransaction?.transactions?.length ?? "--"}
 				</div>
 			),
 			gas: <RtdAmount amount={transaction.effects && getTotalGasUsed(transaction.effects)} />,
